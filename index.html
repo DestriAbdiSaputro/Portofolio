@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destri Abdi Saputro — Portofolio Video Editor</title>
+<meta name="description" content="Portofolio Destri Abdi Saputro, video editor berpengalaman di Sukoharjo, Jawa Tengah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: kartu putih melengkung di atas latar lavender; hero kipas poster -> detail penuh -> player gelap */
+:root{
+  --page:#dedce6;
+  --shell:#ffffff;
+  --ink:#0d0c14;
+  --muted:#8b8996;
+  --line:#ecebf1;
+  --accent:#6b2cf5;
+  --gold:#ffc83d;
+  --dark:#0b0a10;
+  --display:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --m:24px;           /* margin shell */
+  --r:28px;           /* radius shell */
+  --ease:cubic-bezier(.7,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+svg{display:block}
+.shell{margin:var(--m);background:var(--shell);border-radius:var(--r);overflow:clip;position:relative}
+
+/* ---------- NAV ---------- */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:32px;padding:22px 36px 0;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.logo{display:grid;grid-template-columns:repeat(2,6px);gap:3px;padding:6px}
+.logo i{width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.nav ul{display:flex;gap:30px;list-style:none;margin-right:auto}
+.nav li a{position:relative;display:block;padding:8px 0 12px;font-size:13px;color:var(--muted);transition:color .2s}
+.nav li a:hover,.nav li a.on{color:var(--accent)}
+.nav li a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);border-radius:2px}
+.nav-r{display:flex;align-items:center;gap:14px}
+.btn-mini{font-size:12px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--ink);color:#fff;transition:background .2s}
+.btn-mini:hover{background:var(--accent)}
+.avatar{width:30px;height:30px;border-radius:50%;background:conic-gradient(from 200deg,#ff7a59,#ffc83d,#6b2cf5,#ff7a59);display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+
+/* ---------- HERO ---------- */
+.hero{padding:34px 24px 0;text-align:center}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.6vw,58px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance;max-width:24em;margin:0 auto}
+.hero p.sub{margin:14px auto 0;color:var(--muted);max-width:44ch;font-size:14px}
+.tabs{display:inline-flex;gap:2px;margin-top:26px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff;flex-wrap:wrap;justify-content:center}
+.tabs button{font-size:12px;font-weight:500;padding:8px 16px;border-radius:7px;color:#4b4958;transition:background .25s,color .25s}
+.tabs button:hover{color:var(--accent)}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(107,44,245,.7)}
+
+/* kipas poster */
+.stage{--cw:clamp(250px,44vw,540px);--ch:calc(var(--cw)*9/16);position:relative;height:calc(var(--ch) + 90px);margin-top:34px;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;padding:0 24px}
+.empty b{font-family:var(--display);font-size:22px;color:var(--ink)}
+.card{position:absolute;left:50%;top:14px;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)/-2);border-radius:18px;overflow:hidden;transform-origin:50% 230%;background:#222;box-shadow:0 18px 40px -18px rgba(13,12,20,.5);transition:transform .8s var(--ease),filter .8s var(--ease),opacity .6s;will-change:transform;text-align:left}
+.card .bg{position:absolute;inset:0}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;top:10px;z-index:2;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px}
+.chip.y{left:10px;background:var(--gold);color:#1a1400}
+.chip.g{right:10px;background:rgba(20,20,26,.55);backdrop-filter:blur(6px);color:#fff}
+.card .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:16px;color:#fff;text-align:center;transition:opacity .4s}
+.card .cap b{display:block;font-family:var(--display);font-size:clamp(14px,1.5vw,17px);font-weight:700;line-height:1.15}
+.card .cap span{display:block;margin-top:6px;font-size:10.5px;color:rgba(255,255,255,.6)}
+.card:not(.act){filter:grayscale(1) brightness(1.12) contrast(.9);cursor:pointer}
+.card:not(.act) .cap,.card:not(.act) .chip{opacity:0}
+.card.act{cursor:pointer}
+.stage-hint{display:flex;justify-content:center;align-items:center;gap:18px;margin:6px 0 40px}
+.arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:all .2s}
+.arrow:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.watch{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;padding:11px 20px 11px 14px;border-radius:99px;box-shadow:0 10px 24px -10px rgba(107,44,245,.8);transition:transform .2s}
+.watch:hover{transform:translateY(-2px)}
+.watch svg{width:22px;height:22px;background:#fff;color:var(--accent);border-radius:50%;padding:5px}
+.dots{display:flex;gap:6px}
+.dots i{width:6px;height:6px;border-radius:99px;background:#d6d4de;transition:all .3s}
+.dots i.on{width:20px;background:var(--accent)}
+
+/* ---------- SECTIONS ---------- */
+.sec{padding:80px 36px;border-top:1px solid var(--line)}
+.sec h2{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,44px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.eyebrow{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:14px;letter-spacing:.04em}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:start}
+.about p{color:#4b4958;max-width:56ch;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:30px;border:1px solid var(--line);border-radius:16px}
+.stats div{padding:18px;min-width:0}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-family:var(--display);font-size:28px;font-weight:800}
+.stats span{font-size:12px;color:var(--muted)}
+.skills{display:grid;gap:10px}
+.skill{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;transition:border-color .2s,transform .2s}
+.skill:hover{border-color:var(--accent);transform:translateX(4px)}
+.skill .ic{width:38px;height:38px;border-radius:10px;background:#f1ecff;color:var(--accent);display:grid;place-items:center;flex:none}
+.skill b{display:block;font-size:14px}
+.skill span{font-size:12px;color:var(--muted)}
+.contact{background:var(--dark);color:#fff;text-align:center;border-top:0}
+.contact h2{max-width:14em;margin:0 auto}
+.contact p{color:rgba(255,255,255,.6);margin:16px auto 0;max-width:42ch}
+.mail{display:inline-flex;align-items:center;gap:12px;margin-top:30px;padding:14px 14px 14px 24px;border-radius:99px;background:#fff;color:var(--ink);font-weight:600}
+.mail button{font-size:12px;font-weight:600;background:var(--accent);color:#fff;padding:8px 14px;border-radius:99px}
+.socials{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.socials a{font-size:12px;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.2);transition:all .2s}
+.socials a:hover{background:#fff;color:var(--ink)}
+.foot{font-size:12px;color:rgba(255,255,255,.4);margin-top:46px}
+
+/* ---------- OVERLAY (detail & player) ---------- */
+.layer{position:fixed;inset:var(--m);z-index:50;border-radius:var(--r);overflow:hidden;background:#fff;display:none}
+.layer.open{display:block}
+.scrim{position:fixed;inset:0;z-index:49;background:var(--page);display:none}
+.scrim.open{display:block}
+body.lock{overflow:hidden}
+
+.detail{display:none;flex-direction:column}
+.detail.open{display:flex}
+.dh{position:relative;flex:1;min-height:0;color:#fff;overflow:hidden;background:#222}
+.dh .bg,.dh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dh img{animation:zoom 14s ease-out forwards}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.dh::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.65),transparent 60%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%)}
+.dtop{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 30px}
+.back{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(20,20,26,.45);backdrop-filter:blur(8px);transition:background .2s}
+.back:hover{background:var(--accent)}
+.dinfo{position:absolute;z-index:3;left:30px;right:30px;bottom:30px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.dinfo>div:first-child{min-width:0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tags span{font-size:11px;padding:6px 12px;border-radius:7px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.dinfo h2{font-family:var(--display);font-weight:800;font-size:clamp(28px,4.4vw,56px);line-height:1;letter-spacing:-.02em;text-wrap:balance;max-width:14em}
+.meta{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;flex-wrap:wrap}
+.client{font-family:var(--display);font-weight:800;letter-spacing:.02em;color:#ff4d5e;font-size:20px}
+.imdb{background:var(--gold);color:#1a1400;font-weight:700;font-size:11px;padding:3px 7px;border-radius:5px}
+.dplay{display:inline-flex;align-items:center;gap:10px;margin-top:22px;background:var(--accent);padding:12px 22px 12px 14px;border-radius:99px;font-weight:600;font-size:14px;transition:transform .2s}
+.dplay:hover{transform:translateY(-2px)}
+.dplay svg{width:26px;height:26px;background:#fff;color:var(--accent);border-radius:50%;padding:6px}
+.brief{flex:none;width:210px;padding:12px;border-radius:16px;background:rgba(20,20,26,.5);backdrop-filter:blur(14px);color:#fff}
+.brief small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.brief p{font-size:12.5px;margin:6px 0 10px;line-height:1.45;color:rgba(255,255,255,.88)}
+.brief a{font-size:12px;font-weight:600;color:var(--gold);display:flex;justify-content:space-between}
+.dlist{flex:none;padding:20px 30px 26px;background:#fff}
+.dlist header{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:14px;font-weight:600}
+.dlist header span{font-weight:400;font-size:12px;color:var(--muted);padding-left:10px;border-left:1px solid var(--line)}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.thumb{flex:none;width:clamp(150px,15vw,190px);scroll-snap-align:start;text-align:left}
+.thumb .im{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#222;transition:transform .3s}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .im::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px transparent;border-radius:10px;transition:box-shadow .2s}
+.thumb.cur .im::after{box-shadow:inset 0 0 0 2px var(--accent)}
+.thumb:hover .im{transform:translateY(-3px)}
+.thumb b{display:block;font-size:12px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb span{font-size:11px;color:var(--muted)}
+
+/* player */
+.player{background:var(--dark);color:#fff}
+.player .frame{position:absolute;inset:0;background:#000}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ptop{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 30px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+.ptop>*{pointer-events:auto}
+.ptitle{font-family:var(--display);font-weight:700;font-size:14px;position:absolute;left:50%;transform:translateX(-50%);max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;padding:9px 14px;border-radius:99px;background:rgba(20,20,26,.65);backdrop-filter:blur(10px);transition:background .2s}
+.pill:hover,.pill[aria-pressed=true]{background:var(--accent)}
+.pill svg{color:var(--gold)}
+.pill:hover svg,.pill[aria-pressed=true] svg{color:#fff}
+.ctrl{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;align-items:center;gap:16px;padding:60px 30px 24px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12px;font-variant-numeric:tabular-nums}
+.pp{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none;transition:background .2s}
+.pp:hover{background:var(--accent)}
+.bar{position:relative;flex:1;height:18px;cursor:pointer;display:flex;align-items:center}
+.bar::before{content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:rgba(255,255,255,.28)}
+.bar .fill{position:absolute;left:0;height:3px;border-radius:3px;background:var(--accent);width:0}
+.bar .knob{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(107,44,245,.3);left:0}
+.ext{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:rgba(255,255,255,.7);transition:color .2s}
+.ext:hover{color:#fff}
+.pwarn{position:absolute;z-index:2;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:rgba(255,255,255,.75);font-size:13px;background:rgba(10,10,14,.92)}
+.pwarn .ebox{max-width:420px;display:grid;gap:12px;justify-items:center}
+.pwarn .eic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,80,90,.16);color:#ff6a7a;font-size:26px;font-weight:700}
+.pwarn h3{margin:0;font-family:var(--display);font-size:20px;color:#fff}
+.pwarn p{margin:0;line-height:1.55;font-size:13.5px}
+.pwarn .ebtn{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:12px 22px;border-radius:99px;background:#ff2d3d;color:#fff;font-weight:600;font-size:13px;text-decoration:none;transition:transform .2s,background .2s}
+.pwarn .ebtn:hover{background:#e0212f;transform:translateY(-1px)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:860px){
+  :root{--m:0px;--r:0px}
+  .nav{padding:16px 16px 0;gap:14px}
+  .nav ul{gap:16px;overflow-x:auto;scrollbar-width:none}
+  .btn-mini{display:none}
+  .sec{padding:56px 16px}
+  .about{grid-template-columns:1fr;gap:36px}
+  .hero{padding:26px 16px 0}
+  .dinfo{flex-direction:column;align-items:flex-start;left:18px;right:18px;bottom:20px}
+  .brief{display:none}
+  .dtop,.ptop{padding:16px 18px}
+  .dlist{padding:16px 18px 20px}
+  .ctrl{padding:50px 16px 16px;gap:10px}
+  .ptitle{display:none}
+  .ext.hide-s{display:none}
+  .layer{inset:0;border-radius:0}
+}
+@media (max-width:520px){
+  .stats b{font-size:22px}
+  .mail{flex-direction:column;border-radius:24px;padding:16px;gap:10px;max-width:100%}
+}
+/* tab Video Social Media: tampilan portrait 9:16 */
+.detail.sm .brief,.detail.sm #dtitle,.detail.sm #dyear,.detail.sm .tags span:nth-child(2){display:none}
+.stage.port{--ch:clamp(340px,56vh,520px);--cw:calc(var(--ch)*9/16)}
+.strip.port .thumb{width:clamp(84px,8vw,104px)}
+.strip.port .thumb .im{aspect-ratio:9/16}
+.player.pv .frame{display:flex;align-items:center;justify-content:center}
+.player.pv iframe{position:relative;inset:auto;width:auto;height:100%;max-width:100%;aspect-ratio:9/16}
+@media (orientation:portrait) and (max-width:860px){
+  .layer.player:not(.pv){inset:auto;top:0;left:0;width:100vh;width:100dvh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}
+  .layer.player:not(.pv) .ptop{padding:12px 18px}
+  .layer.player:not(.pv) .ctrl{padding:40px 18px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.me{display:flex;align-items:center;gap:16px;margin-top:26px}
+.me img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+.me b{display:block;font-family:var(--display);font-size:15px}
+.me span{font-size:12px;color:var(--muted)}
+.exp{display:grid;grid-template-columns:1.3fr 1fr;gap:56px;align-items:start;margin-top:36px}
+.exp h3{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin-bottom:18px}
+.tl{list-style:none;border-left:2px solid var(--line);padding-left:26px;display:grid;gap:26px}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-33px;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+.tl li.now::before{background:var(--accent);box-shadow:0 0 0 5px #f1ecff}
+.tl .when{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);background:#f1ecff;padding:3px 10px;border-radius:99px}
+.tl b{display:block;font-family:var(--display);font-size:17px;margin-top:8px}
+.tl .role{font-size:13px;color:#4b4958}
+.tl .where{font-size:12px;color:var(--muted)}
+.tl ul{margin:8px 0 0 18px;font-size:13px;color:#4b4958;display:grid;gap:3px}
+.edu{display:grid;gap:12px}
+.edu div{padding:16px;border:1px solid var(--line);border-radius:14px}
+.edu b{display:block;font-size:14px}
+.edu span{font-size:12px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools i{font-style:normal;font-size:12px;font-weight:500;padding:6px 12px;border-radius:99px;background:#f1ecff;color:var(--accent)}
+.info{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:18px;font-size:13px;color:rgba(255,255,255,.7)}
+@media (max-width:760px){.exp{grid-template-columns:1fr;gap:36px}}
+</style>
+</head>
+<body>
+
+<div class="shell" id="top">
+  <nav class="nav" aria-label="Navigasi utama">
+    <a class="logo" href="#top" aria-label="Beranda"><i></i><i></i><i></i><i></i></a>
+    <ul>
+      <li><a href="#top" class="on" data-sec="beranda">Beranda</a></li>
+      <li><a href="#tentang" data-sec="tentang">Tentang</a></li>
+      <li><a href="#pengalaman" data-sec="pengalaman">Pengalaman</a></li>
+      <li><a href="#kontak" data-sec="kontak">Kontak</a></li>
+    </ul>
+    <div class="nav-r">
+      <a class="btn-mini" href="#kontak">Hubungi saya</a>
+      <div class="avatar" aria-hidden="true"><img src="data:image/jpeg;base64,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" alt="Destri Abdi Saputro"></div>
+    </div>
+  </nav>
+
+  <header class="hero" id="beranda">
+    <h1>Video Edit by Destri Abdi</h1>
+    <p class="sub">Kumpulan video, video AI, dan video social media karya saya. Pilih kartu untuk menontonnya.</p>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Kategori"></div>
+    <div class="stage" id="stage" aria-roledescription="carousel" aria-label="Daftar proyek"></div>
+    <div class="stage-hint">
+      <button class="arrow" id="prev" aria-label="Sebelumnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="watch" id="watch"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Lihat proyek</button>
+      <button class="arrow" id="next" aria-label="Berikutnya"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="dots" id="dots" style="justify-content:center;margin-bottom:56px"></div>
+  </header>
+
+  <section class="sec" id="tentang">
+    <div class="about">
+      <div>
+        <div class="eyebrow">TENTANG SAYA</div>
+        <h2>Visual yang menarik, dikerjakan dengan rapi dan tepat waktu.</h2>
+        <p>Saya Destri Abdi Saputro, editor video dari Sukoharjo, Jawa Tengah. Saya berdedikasi pada penyuntingan video, efek visual, dan desain, serta berpengalaman memakai berbagai perangkat lunak editing untuk membuat konten visual yang menarik dan berkualitas. Saya terus belajar teknik baru dan senang berkontribusi pada proyek kreatif.</p>
+        <div class="me"><img src="data:image/jpeg;base64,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" alt="Destri Abdi Saputro"><div><b>Destri Abdi Saputro</b><span>Video Editor · Sukoharjo, Jawa Tengah</span></div></div>
+        <div class="stats">
+          <div><b>7+ th</b><span>Pengalaman</span></div>
+          <div><b>5</b><span>Tempat berkarya</span></div>
+          <div><b>S-1</b><span>Pend. Teknik Informatika</span></div>
+        </div>
+      </div>
+      <div class="skills">
+        <div class="skill"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg></div><div><b>Video editing</b><span>Adobe Premiere dan CapCut</span></div></div>
+        <div class="skill"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg></div><div><b>Desain visual</b><span>Canva</span></div></div>
+        <div class="skill"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.8.8 3 2.6 3 4.7"/></svg></div><div><b>Tim & mandiri</b><span>Kreatif, inisiatif, dan disiplin</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="pengalaman">
+    <div class="eyebrow">PENGALAMAN &amp; PENDIDIKAN</div>
+    <h2>Perjalanan saya di dunia video.</h2>
+    <div class="exp">
+      <div>
+        <h3>PENGALAMAN KERJA</h3>
+        <ul class="tl">
+          <li class="now"><span class="when">Januari 2025 – Sekarang</span><b>Kompas.com</b><div class="role">News Video Editor</div>
+            <ul><li>Menyunting video berita untuk platform digital Kompas.com.</li><li>Menyusun footage, narasi, dan teks di layar agar informasi tersampaikan jelas dan cepat.</li><li>Bekerja dengan tenggat redaksi yang ketat dan berkoordinasi dengan tim.</li></ul></li>
+          <li class="now"><span class="when">Oktober 2024 – Sekarang</span><b>Kontenin Digital</b><div class="role">Freelance Video Editor</div>
+            <ul><li>Mengerjakan proyek penyuntingan video untuk konten digital secara freelance.</li><li>Mengatur alur kerja secara mandiri sesuai arahan dan tenggat klien.</li></ul></li>
+          <li><span class="when">Februari 2023</span><b>Kecamatan Colomadu</b><div class="role">Editor Video</div><div class="where">Karanganyar</div>
+            <ul><li>Berkolaborasi dengan instansi untuk memperkenalkan daerahnya melalui media video profil.</li><li>Membuat video agenda rutin setiap satu minggu dengan Capcut, Adobe Premiere, dan Canva.</li></ul></li>
+          <li><span class="when">September 2019</span><b>Jimboeng Photography</b><div class="role">Photographer</div><div class="where">Sukoharjo</div>
+            <ul><li>Juru potret untuk acara seperti pernikahan dan event.</li><li>Project Media Partner Kreasso 2019.</li></ul></li>
+          <li><span class="when">Maret 2019</span><b>Wall Television</b><div class="role">Editor Video</div><div class="where">Surakarta</div>
+            <ul><li>Membuat konten berdasarkan arahan tim.</li><li>Project Video Pembelajaran Yayasan Kalam Kudus, 2020.</li></ul></li>
+        </ul>
+      </div>
+      <div>
+        <h3>PENDIDIKAN</h3>
+        <div class="edu">
+          <div><b>S-1 Pendidikan Teknik Informatika dan Komputer</b><span>Universitas Sebelas Maret · 2020 – 2024</span></div>
+          <div><b>Multimedia</b><span>SMKN 3 Surakarta · 2017 – 2020</span></div>
+        </div>
+        <h3 style="margin-top:32px">PERANGKAT LUNAK</h3>
+        <div class="tools"><i>Adobe Premiere</i><i>Adobe Photoshop</i><i>CapCut</i><i>Canva</i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact" id="kontak">
+    <div class="eyebrow" style="color:var(--gold)">KONTAK</div>
+    <h2>Punya video yang ingin dikerjakan?</h2>
+    <p>Ceritakan idenya, tenggat, dan referensinya. Silakan hubungi saya lewat email atau WhatsApp.</p>
+    <div class="mail"><span id="email">destriabd@gmail.com</span><button id="copy" type="button">Salin</button></div>
+    <div class="info"><span>📍 Sukoharjo, Jawa Tengah</span><span>📞 081717279790</span></div>
+    <div class="socials">
+      <a href="mailto:destriabd@gmail.com">Email</a>
+      <a href="https://wa.me/6281717279790" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <div class="foot">© <span id="yr"></span> Destri Abdi Saputro. Dibuat dengan HTML, CSS, dan JavaScript.</div>
+  </section>
+</div>
+
+<!-- DETAIL -->
+<div class="scrim" id="scrim"></div>
+<section class="layer detail" id="detail" aria-label="Detail proyek" role="dialog" aria-modal="true">
+  <div class="dh" id="dh">
+    <div class="dtop">
+      <button class="back" id="dback" aria-label="Kembali"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    </div>
+    <div class="dinfo">
+      <div>
+        <div class="tags" id="dtags"></div>
+        <h2 id="dtitle"></h2>
+        <div class="meta"><span class="client" id="dclient"></span><span class="imdb" id="dyear"></span><span id="drole"></span></div>
+        <button class="dplay" id="dplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Tonton video</button>
+      </div>
+      <aside class="brief"><small>Tentang proyek</small><p id="ddesc"></p><a href="#kontak" id="dhire">Buat yang serupa <span>›</span></a></aside>
+    </div>
+  </div>
+  <div class="dlist">
+    <header>Proyek lainnya <span id="dcount"></span></header>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<!-- PLAYER -->
+<section class="layer player" id="player" aria-label="Pemutar video" role="dialog" aria-modal="true">
+  <div class="frame" id="frame"></div>
+  <div class="pwarn" id="pwarn"></div>
+  <div class="ptop">
+    <button class="back" id="pback" aria-label="Kembali"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="ptitle" id="ptitle"></div>
+  </div>
+  <div class="ctrl" id="ctrl">
+    <button class="pp" id="pp" aria-label="Putar atau jeda"></button>
+    <span id="tcur">0:00</span>
+    <div class="bar" id="bar" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+    <span id="tdur">0:00</span>
+    <a class="ext" id="yt" target="_blank" rel="noopener" aria-label="Buka di YouTube" title="Buka di YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  </div>
+</section>
+
+<script>
+/* =====================================================================
+   EDIT DI SINI
+   Ganti `yt` dengan link YouTube kamu (link biasa, youtu.be, atau ID saja).
+   `cat` hanya boleh "Video Youtube", "Video AI", atau "Video Social Media" (sesuai tab di beranda).
+   Untuk menambah video, salin satu blok { ... } lalu ubah isinya.
+   ===================================================================== */
+const PROJECTS = [
+  { title:"Kisah Noshir Gowadia, Insinyur Jet Bomber B-2 AS yang Membelot ke China", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/beKStCY5LRw",
+    desc:"Nama Noshir Gowadia kembali mencuat setelah militer Amerika Serikat melancarkan serangan udara skala besar ke Iran pada 22 Juni 2025, di tengah ketegangan Iran dan Israel. AS mengerahkan pesawat pengebom siluman B-2 untuk menggempur tiga situs nuklir Iran. Lantas, mengapa Gowadia kembali dibicarakan dan apa hubungannya dengan serangan itu?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#2a1f5a","#ff6a8a"] },
+  { title:"Tragedi Nuklir Chernobyl: Sejarah, Dampak, dan Kondisinya di Tengah Perang", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/0Urvm910HOE",
+    desc:"Reaktor nuklir Chernobyl kembali menjadi sorotan setelah Ukraina menuding Rusia menyerang lokasi itu pada 14 Februari 2025, tuduhan yang dibantah Rusia. Serangan tersebut membangkitkan memori tragedi nuklir 1986 yang berdampak luas bagi kesehatan, lingkungan, dan perekonomian. Bagaimana sejarah Chernobyl dan kondisinya kini di tengah perang Rusia-Ukraina?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Meiva Jufarani · Host: Hanindya Dwi Lestari · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#1f2a5a","#6aa0ff"] },
+  { title:"Sejarah Panjang Konflik India-Pakistan, Mengapa Berebut Wilayah Kashmir?", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/V3XRdNOJN3M",
+    desc:"Hubungan India dan Pakistan kembali memanas setelah insiden penembakan massal di Kashmir pada 22 April 2025. India menangguhkan Perjanjian Perairan Indus, Pakistan membalas dengan menutup wilayah udaranya bagi pesawat India, dan rudal ditembakkan ke wilayah Kashmir yang dikuasai Pakistan pada 7 Mei 2025. Bagaimana sejarah konflik keduanya dan mengapa mereka berebut Kashmir?",
+    credits:[["Peran","Video Editor"],["Tim","Naskah: Alvina Amallia Putri Damayanti & Ervan Yudhi Tri Atmoko · Narator: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#4a1f3a","#ff7a59"] },
+  { title:"Krisis Laut Merah, Bagaimana Awal Mula Konflik Houthi Vs Israel-AS?", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/GAwMEjP923k",
+    desc:"Krisis di Laut Merah yang melibatkan kelompok Houthi di Yaman belum mereda. Laut Merah merupakan salah satu jalur pelayaran penting bagi perdagangan dunia yang menghubungkan Eropa dengan Asia dan Afrika. Sekitar 12 persen perdagangan dunia dan 30 persen lalu lintas kontainer global melewati jalur ini. Bagaimana sebenarnya awal mula konflik Houthi dengan AS dan Israel yang membuat situasi di Laut Merah memanas?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Meiva Jufarani & Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#12403a","#5fd0a0"] },
+  { title:"Bisnis Gelap Tentara Bayaran di Balik Medan Tempur Rusia-Ukraina", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/zf8mCbMIW-k",
+    desc:"Kiprah tentara bayaran dalam perang Rusia-Ukraina kembali disorot setelah kemunculan mantan prajurit TNI AL, Satria, yang menandatangani kontrak dengan Rusia, menyampaikan permohonan maaf kepada Presiden Prabowo Subianto, dan berharap bisa pulang ke Tanah Air. Satria bukan satu-satunya tentara asing yang terjun dalam pertempuran Rusia dengan Ukraina. Siapa saja tentara bayaran yang terlibat dan bagaimana bisnis ini berjalan?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#3a2a1a","#ffb04a"] },
+  { title:"Kisah Pengkhianatan Robert Hanssen, 20 Tahun Jual Rahasia ke Rusia, Reputasi FBI Hancur!", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/u6ReFsxCXts",
+    desc:"Robert Hanssen, seorang agen FBI yang seharusnya menjaga rahasia negara justru menjualnya ke pihak musuh selama lebih dari dua dekade. Tak hanya menyebabkan operasi intelijen Amerika hancur, pengkhianatan Hanssen juga mencoreng nama besar FBI. Kisahnya adalah potret kelam bagaimana uang, ego, dan rasa tidak puas bisa mengubah seorang penjaga negara menjadi pengkhianat.",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#2a1f5a","#b06aff"] },
+  { title:"Gejolak Politik Nepal: 17 Tahun, 14 Pemerintahan Gagal, dan Revolusi Gen Z", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/LQCeBiTRVkc",
+    desc:"Nepal, negeri kecil di kaki Gunung Himalaya, baru saja mengalami gejolak politik besar. Aksi demonstrasi meletus berhari-hari hingga menimbulkan puluhan korban jiwa, dimotori generasi muda alias Gen Z. Sejak menghapus sistem monarki pada 2008, Nepal telah berganti pemerintahan 14 kali dalam 17 tahun. Bagaimana sejarah gejolak politik Nepal dan apa yang membuat Gen Z turun ke jalan untuk menyerukan revolusi?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#5a1f2a","#ff6a7a"] },
+  { title:"STRATEGI PRABOWO DI PANGGUNG GLOBAL: Gabung BRICS, Tempel \"Geng\" China-Rusia-Korut", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/d0_MjEd0Y3I",
+    desc:"Dalam setahun masa jabatannya sebagai Presiden RI, Prabowo Subianto membuat sejumlah langkah strategis di panggung global. Dua gebrakan yang menjadi sorotan adalah keputusan Indonesia bergabung dengan BRICS dan kehadirannya pada parade militer di China, berdiri sejajar dengan Xi Jinping, Vladimir Putin, dan Kim Jong Un. Ke mana sebenarnya arah diplomasi Prabowo?",
+    credits:[["Peran","Video Editor"],["Tim","Naskah: Nabilah Huda · Narator: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#1a3a5a","#4ad0e0"] },
+  { title:"Kisah Anna Chapman: Si “James Bond Wanita”, Mata-mata Rusia yang Mengguncang Amerika", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/avdZI5gfVJY",
+    desc:"Anna Chapman kembali mencuri perhatian publik setelah resmi ditunjuk sebagai kepala Museum Intelijen Rusia di Moskwa. Ia dulu dikenal sebagai agen rahasia dalam jaringan Illegals Program yang ditangkap FBI pada 2010. Setelah pertukaran mata-mata antara Washington dan Moskwa, Chapman pulang ke Rusia dan muncul sebagai figur publik, model, hingga presenter televisi.",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Nabilah Huda · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#3a4a1a","#c8e05a"] },
+  { title:"Kisah Eli Cohen, Mata-mata Israel yang Hampir Jadi Wakil Menteri Suriah", cat:"Video Youtube", year:2025, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/Da4fYiJ1FdQ",
+    desc:"Eli Cohen adalah mata-mata Israel yang berhasil menyusup ke elite tertinggi Suriah pada awal 1960-an. Dengan identitas samaran sebagai pengusaha Suriah bernama Kamal Amin Thaabet, ia membangun jaringan hingga dekat dengan tokoh militer dan politik Suriah. Informasi yang ia kirim, termasuk rencana militer dan lokasi bunker di Dataran Tinggi Golan, berguna pada Perang Enam Hari, meski sepak terjangnya berakhir tragis.",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana · Host: Meiva Jufarani · Produser: Ervan Yudhi Tri Atmoko"],["Tahun","2025"]], c:["#4a2a5a","#ff8ad0"] },
+  { title:"Indonesia Punya Kapal Induk tapi Bekas, Siapkah Kita?", cat:"Video Youtube", year:2026, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/V8yvevYUvgU",
+    desc:"Kapal induk ITS Giuseppe Garibaldi segera di tangan Indonesia. Pemerintah Italia memberikan kapal induk pertamanya ini secara hibah dan diproyeksikan tiba di Indonesia pada 5 Oktober 2026, bertepatan dengan HUT TNI. Dengan kapal yang dibangun pada medio 1980-an itu, Indonesia menjadi negara kelima di Asia yang memiliki kapal induk setelah China, Jepang, India, dan Thailand. Siapkah Indonesia, dan sepenting apa kapal induk bagi negara kepulauan ini?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana · Host: Vina Muthi Ambarwati · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#1a1a3a","#7a7aff"] },
+  { title:"Cara Gen Alpha Bebas \"Candu\" Gawai Lewat Gamelan Jawa Omah Cangkem", cat:"Video Youtube", year:2026, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/nLURv_00HzI",
+    desc:"Saat dunia digital semakin menjadi \"candu\" bagi anak-anak Gen Alpha, Sanggar Omah Cangkem di Bantul, Yogyakarta, justru merawat masa kecil generasi ini dengan lantunan instrumen gamelan Jawa. Anak-anak diajak mengenal seni, budaya, dan tradisi lokal lewat Bonang, Saron, Gendang hingga Gong. Bagaimana gamelan menjadi media bermain sekaligus belajar yang seru, dan bagaimana anak-anak bisa berpaling dari gawai ke gamelan?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana & Vina Muthi Ambarwati · Narator: Vina Muthi Ambarwati · Videografer: Angela Putri Defana, Vina Muthi Ambarwati, Destri Abdi Saputro · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#2a1f5a", "#ffb04a"] },
+  { title:"KERIS: Senjata, Seni, atau Doa? [1]", cat:"Video Youtube", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/zJOPhKupzrY",
+    desc:"Selama ini keris sering dikenal sebagai senjata atau benda pusaka, padahal ada sejarah, budaya, identitas, seni, hingga filosofi di balik sebilah keris. Di episode pertama serial ini, kami melihat berbagai bentuk keris di Museum Keris Surakarta, perbedaan fungsi keris di Jawa dan Sulawesi, hingga proses pembuatannya oleh Mpu Subandi. Apakah keris hanya sebuah senjata, atau ada cerita yang jauh lebih dalam?",
+    credits:[["Peran","Video Editor"],["Tim","Video Jurnalis: Yusuf Reza Permadi & Deta Putri Setyanto · Naskah: Inggried Dwi Wedhaswary · Narator: Gandhi Rahmat Romadhoni · Produser: Deta Putri Setyanto"],["Tahun","2026"]], c:["#3a2a1a", "#e0a04a"] },
+  { title:"KERIS: Senjata, Seni, atau Doa? [2]", cat:"Video Youtube", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/YjoxmZFCnUo",
+    desc:"Bagaimana sebuah doa dan harapan manusia bisa diwujudkan menjadi sebilah keris? Di episode kedua, kami menemui Mpu KRT Subandi Suponingrat, empu pembuat keris di Surakarta, dan Muhammad Fariz Al' Hazmi, Kurator Museum Keris Nusantara, untuk mengenal makna di balik bentuk keris, filosofi pamor Udan Mas, serta simbol-simbol yang dipercaya membawa pesan tentang harapan dan kehidupan.",
+    credits:[["Peran","Video Editor"],["Tim","Video Jurnalis: Yusuf Reza Permadi & Deta Putri Setyanto · Naskah: Inggried Dwi Wedhaswary · Narator: Gandhi Rahmat Romadhoni · Produser: Yusuf Reza Permadi"],["Tahun","2026"]], c:["#4a2a1a", "#ff9a5a"] },
+  { title:"KERIS: Senjata, Seni, atau Doa? [3]", cat:"Video Youtube", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/lgNoCZ6o1-g",
+    desc:"Benarkah keris memiliki kekuatan mistis? Mengapa ada keris yang bisa berdiri tegak? Di episode ketiga, kami menelusuri berbagai cerita tentang keris bersama Muhammad Fariz Al' Hazmi, Kurator Museum Keris Nusantara, dan Mpu KRT Subandi Suponingrat. Mana yang memiliki penjelasan rasional, mana yang merupakan kepercayaan budaya, dan mana yang masih belum diketahui?",
+    credits:[["Peran","Video Editor"],["Tim","Video Jurnalis: Yusuf Reza Permadi & Deta Putri Setyanto · Naskah & Produser: Pythag Kurniati · Narator: Gandhi Rahmat Romadhoni"],["Tahun","2026"]], c:["#2a2a1a", "#d0b050"] },
+  { title:"Navy SEAL Team 6: Digembleng di HELL WEEK, Maju Saat Semua Opsi Habis", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/dm3BjY2Jm1g",
+    desc:"Navy SEAL Team 6 adalah pasukan elite militer Amerika Serikat selain Delta Force. Unit ini tidak resmi ada, identitas personelnya dirahasiakan, dan misinya dirancang begitu rahasia, senyap, dan \"tidak boleh GAGAL\". Lahir dari kegagalan, tim ini disaring dari prajurit yang telah melewati pekan paling gila, HELL WEEK. Seberapa jauh kemampuan Navy SEAL Team 6 dan apa yang terjadi jika misinya gagal?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana · Host: Vina Muthi Ambarwati · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#2a1f5a","#6aa0ff"] },
+  { title:"RAFALE Bisa “BUTA” Tanpa Sistem Ini! Rahasia Perisai Baru Langit Indonesia | BRIGADE", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/vgnZ8yX67VY",
+    desc:"Jet tempur Rafale asal Perancis digadang-gadang menjadi tulang punggung matra udara militer Indonesia. Namun Rafale bisa \"buta\" tanpa sistem radar darat GCI GM403 buatan Thales Perancis, karena pilot Rafale hampir tak pernah bertempur sendirian. Seberapa vital peran radar GCI GM403 bagi Rafale, dan mampukah kombinasi ini menjaga lebih dari 17.000 pulau yang membentang lebih dari 5.000 km?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana · Host: Vina Muthi Ambarwati · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#3a1f4a","#ff7ad0"] },
+  { title:"3 POROS RAKSASA \"ISLAMIC NATO\": Arab Saudi-Turkiye-Pakistan, Sekuat Apa?|BRIGADE", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Videografer & Video Editor",
+    yt:"https://youtu.be/qgddS9hqQFM",
+    desc:"Arab Saudi, Turkiye, dan Pakistan menginisiasi berdirinya Makkah Pact melalui Mecca Joint Defence Agreement pada awal Agustus 2026. Aliansi pertahanan trilateral ini memicu julukan \"Islamic NATO\" dan mengguncang konstelasi geopolitik global. Poros ini menggabungkan senjata nuklir Pakistan, petrodolar Arab Saudi, dan industri pertahanan canggih Turkiye. Sekuat apa jika ketiganya disatukan?",
+    credits:[["Peran","Videografer & Video Editor"],["Tim","Naskah: Angela Putri Defana · Host: Vina Muthi Ambarwati · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#0f3a4a","#5fe0d0"] },
+  { title:"Detik-detik Peristiwa G30S, Apa yang Terjadi di Malam 30 September 1965?", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/60_4nNqRCbw",
+    desc:"Detik-detik peristiwa G30S pada 30 September 1965 menjadi malam paling kelam dalam sejarah Indonesia. Pasukan Resimen Tjakrabirawa meluncurkan operasi senyap yang berujung pada penculikan dan pembunuhan enam jenderal dan satu perwira TNI Angkatan Darat. Peristiwa ini juga merenggut nyawa Ade Irma Suryani, anak bungsu Jenderal A.H. Nasution. Bagaimana kronologi dan skenario di balik malam tragis itu?",
+    credits:[["Peran","Video Editor"],["Tim","Penulis: Diva Lufiana Putri, Rendika Ferri Kurniawan · Naskah & Narator: Angela Putri Defana · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#4a2a1a","#ffa04a"] },
+  { title:"Konspirasi Dalang Penembakan John F Kennedy, CIA Terlibat?", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/hRnIId3LYiQ",
+    desc:"Siapa dalang pembunuhan Presiden Amerika Serikat John F. Kennedy pada 22 November 1963 di Dallas, Texas? Teka-teki sejarah ini tak kunjung usai. Tewasnya Lee Harvey Oswald, terduga pelaku utama, sebelum sempat diadili justru mengubur kebenaran di baliknya. Teori konspirasi pun bermunculan, dari bayang-bayang CIA, balas dendam geng mafia, hingga intelijen Uni Soviet.",
+    credits:[["Peran","Video Editor"],["Tim","Penulis: Tito Hilmawan Reditya · Naskah & Narator: Angela Putri Defana · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#1f1f5a","#9a7aff"] },
+  { title:"TNI Tambah 204 Satuan di Era Perang Drone, ke Mana Arah Pertahanan Indonesia? | BRIGADE", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/u_e2EiccNsg",
+    desc:"Kekuatan militer Indonesia makin membesar di era perang modern yang ramai drone kamikaze dan serangan siber. Presiden Prabowo Subianto meresmikan 204 satuan baru di tiga matra TNI untuk memperkuat rentang kendali wilayah Nusantara. Pada Juli 2026, doktrin Perisai Trisula Nusantara diperkenalkan untuk menyempurnakan Tridek. Bagaimana ekspansi ratusan satuan ini menjawab tantangan di lapangan?",
+    credits:[["Peran","Video Editor"],["Tim","Naskah: Lina Tiyas Patmulasih · Narator & Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#4a1f2a","#ff6a8a"] },
+  { title:"Nasib Es Abadi Papua di Ujung Tanduk, Luasnya Kini Tersisa 2 Persen", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/2x4kOHg2fSE",
+    desc:"Es abadi di Puncak Jaya, Papua, terus menyusut akibat perubahan iklim. Berdasarkan citra satelit September 2025, luas es tersisa 0,09 kilometer persegi atau sekitar dua persen dibandingkan luasnya pada 1988 yang mencapai 4,31 kilometer persegi. Lapisan es juga semakin menipis hingga tak lagi berfungsi sebagai gletser aktif, dan El Nino turut mempercepat pencairan.",
+    credits:[["Peran","Video Editor"],["Tim","Penulis: Muhdany Yusuf Laksono · Naskah & Narator: Lina Tiyas Patmulasih · Produser: Deta Putri Setyanto (Holy)"],["Tahun","2026"]], c:["#1a3a3a","#7ae0a0"] },
+  { title:"Drone Laut Ukraina Ledakkan Kapal Perang Rusia di Pelabuhan Libya", cat:"Video AI", year:2026, client:"KOMPAS.COM", role:"Video Editor",
+    yt:"https://youtu.be/T2tNPsFG10o",
+    desc:"Kapal korvet Mercury milik Angkatan Laut Rusia meledak dan terbakar setelah dihantam drone laut militer Ukraina pada Minggu (22/11/2026) di Pelabuhan Benghazi, Libya bagian timur. Serangan itu membuat badan kapal terbalik dan tenggelam, dan sejumlah warga Libya dan Rusia disebut tewas. Pemerintah wilayah timur Libya meluncurkan penyelidikan bersama Rusia, sementara analisis pakar mengarah pada dugaan keterlibatan Ukraina.",
+    credits:[["Peran","Video Editor"],["Tim","Naskah & Narator: Lina Tiyas Patmulasih · Produser: Holy Kartika Nurwigati Sumartiningtyas"],["Tahun","2026"]], c:["#2a2a4a","#d0a0ff"] },
+  { title:"Video Social Media", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1Pr-yuxJZCzCrjFy4THttkAjisrOphWgL/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#2a1f5a","#ff6a8a"] },
+  { title:"Video Social Media 2", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1zCHUgzui5uPcdlNkf8lv31Es_WXYNqzk/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#2a1f5a","#6aa0ff"] },
+  { title:"Video Social Media 3", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1hMTCnJvo0yQ0kYo5krny5Fm1amDcgccQ/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#4a1f3a","#ff7a59"] },
+  { title:"Video Social Media 4", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1gQwDzexvmLyWSG4q6R6snUJldV7x11R9/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#12403a","#5fd0a0"] },
+  { title:"Video Social Media 5", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1Ya24Nhb4FiX9L67IZt1eOfHGH3XzX1v1/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#3a2a1a","#ffb04a"] },
+  { title:"Video Social Media 6", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1xMYqGB_dHAx5dwkF1PAuTc1LnuWiZ9Xa/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#5a1f2a","#ff6a7a"] },
+  { title:"Video Social Media 7", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/18hl4WkNWH1R60lU9HxwQeVUo9jdHx1sP/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#1a3a5a","#4ad0e0"] },
+  { title:"Video Social Media 8", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1qaw1XAFyKJEJg4UoT-5sjr1ZvBDS3GR1/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#3a4a1a","#c8e05a"] },
+  { title:"Video Social Media 9", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1zWHvSAFv0avXD5dWYqSukrG0a7bCcOFi/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#4a2a5a","#ff8ad0"] },
+  { title:"Video Social Media 10", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1RPeMbD2DOzhwkhaSpbYIuo3iB87EOy6g/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#2a1f5a","#6aa0ff"] },
+  { title:"Video Social Media 11", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1VJBZ6kVVDqzMw4Gl_zNgNAtX-sT42H4w/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#4a1f3a","#ff7a59"] },
+  { title:"Video Social Media 12", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1zbZuZ3EvENZz-V-z6g0rpmhLAl4o52gK/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#12403a","#5fd0a0"] },
+  { title:"Video Social Media 13", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/12rG32S4Rg4KPNu0QqnhhoG4CIgnaigk4/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#3a2a1a","#ffb04a"] },
+  { title:"Video Social Media 14", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1Ek9HK30itTGxa9VLGgBNW3eW_LIZ9uSB/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#5a1f2a","#ff6a7a"] },
+  { title:"Video Social Media 15", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1ktMyfMBV6t_P96xclYCrE_FJVEzUwl3S/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#1a3a5a","#4ad0e0"] },
+  { title:"Video Social Media 16", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1OGBPyI8qeRJ4hoLqTs4aJmUNiv9U5b4q/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#3a4a1a","#c8e05a"] },
+  { title:"Video Social Media 17", cat:"Video Social Media", year:2026, client:"SOCIAL MEDIA", role:"Video Editor",
+    drive:"https://drive.google.com/file/d/1SUvTto2IRqM24hsowzZ3DhGeVSKGd7Vc/view?usp=drive_link",
+    desc:"Video untuk platform social media. Ganti judul dan deskripsi ini di daftar PROJECTS sesuai proyeknya.",
+    credits:[["Peran","Video Editor"],["Tahun","2026"]], c:["#4a2a5a","#ff8ad0"] }
+];
+/* ===================================================================== */
+
+const $ = (s,r=document)=>r.querySelector(s);
+const ytId = s => { const m = String(s).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m?m[1]:String(s).trim(); };
+const driveId = s => { const m = String(s).match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/); return m?(m[1]||m[2]):String(s).trim(); };
+PROJECTS.forEach(p=>{ if(p.drive){ p.isDrive=true; p.id=driveId(p.drive); } else p.id = ytId(p.yt); });
+const th = (id,q)=>`https://img.youtube.com/vi/${id}/${q}.jpg`;
+const grad = p=>`linear-gradient(150deg,${p.c[0]},${p.c[1]})`;
+const imgTag = (p,q='maxresdefault',alt='')=>p.isDrive?`<img src="https://drive.google.com/thumbnail?id=${p.id}&sz=w1280" alt="${alt}" loading="lazy" onerror="this.remove()">`:`<img src="${th(p.id,q)}" alt="${alt}" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${th(p.id,'hqdefault')}'}else{this.remove()}">`;
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- state ---------- */
+let cat = "Video Youtube", list = PROJECTS.filter(p=>p.cat==="Video Youtube"), active = 0, auto = null, current = null;
+
+/* ---------- tabs ---------- */
+const cats = ["Video Youtube","Video AI","Video Social Media"];
+const tabs = $('#tabs');
+tabs.innerHTML = cats.map((c,i)=>`<button role="tab" aria-selected="${i===0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+tabs.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  cat=b.dataset.c; stopAuto();
+  tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  list = PROJECTS.filter(p=>p.cat===cat);
+  active=0; build();
+});
+
+/* ---------- kipas poster ---------- */
+const stage = $('#stage');
+const isPort = c=>c==='Video Social Media';
+function build(){
+  stage.classList.toggle('port',isPort(cat));
+  const has=list.length>0;
+  ['prev','next','watch','dots'].forEach(id=>$('#'+id).style.visibility=has?'':'hidden');
+  if(!has){ stage.innerHTML=`<div class="empty"><b>Belum ada ${esc(cat)}</b><span>Tambahkan link YouTube di daftar PROJECTS dengan cat:"${esc(cat)}".</span></div>`; $('#dots').innerHTML=''; return; }
+  stage.innerHTML = list.map((p,i)=>`
+    <article class="card" data-i="${i}" role="group" aria-label="${esc(p.title)}">
+      <div class="bg" style="background:${grad(p)}"></div>${imgTag(p,'maxresdefault',esc(p.title))}
+    </article>`).join('');
+  $('#dots').innerHTML = list.map((_,i)=>`<i data-i="${i}"></i>`).join('');
+  place(true);
+}
+function place(instant){
+  const gap = innerWidth<600?22:24;
+  stage.querySelectorAll('.card').forEach(c=>{
+    const n=list.length; let d=+c.dataset.i-active; if(d>n/2)d-=n; if(d<-n/2)d+=n; const a=Math.abs(d);
+    if(instant) c.style.transition='none';
+    c.style.transform = `rotate(${Math.max(-5,Math.min(5,d))*gap}deg) scale(${d===0?1:.94})`;
+    c.style.opacity = a>2?0:(a===2?.85:1);
+    c.style.zIndex = 20-a;
+    c.style.pointerEvents = a>2?'none':'auto';
+    c.classList.toggle('act',d===0);
+    c.setAttribute('aria-hidden',a>2);
+  });
+  if(instant){ stage.offsetHeight; stage.querySelectorAll('.card').forEach(c=>c.style.transition=''); }
+  $('#dots').querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',i===active));
+}
+const go = n=>{ if(!list.length) return; active=(n+list.length)%list.length; place(); };
+function startAuto(){ if(reduce||auto||list.length<2) return; auto=setInterval(()=>go(active+1),3800); }
+function stopAuto(){ clearInterval(auto); auto=null; }
+$('#prev').onclick=()=>{stopAuto();go(active-1)};
+$('#next').onclick=()=>{stopAuto();go(active+1)};
+$('#dots').addEventListener('click',e=>{const i=e.target.closest('i'); if(i){stopAuto();go(+i.dataset.i)}});
+$('#watch').onclick=()=>list.length&&openDetail(list[active],stage.querySelector('.card.act'));
+stage.addEventListener('click',e=>{
+  if(moved) return;
+  const c=e.target.closest('.card'); if(!c) return; stopAuto();
+  const i=+c.dataset.i;
+  if(i===active) openDetail(list[i],c); else go(i);
+});
+/* geser / swipe */
+let sx=null, moved=false;
+stage.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false});
+stage.addEventListener('pointermove',e=>{ if(sx===null) return; const dx=e.clientX-sx; if(Math.abs(dx)>50){moved=true;stopAuto();go(active+(dx<0?1:-1));sx=e.clientX} });
+addEventListener('pointerup',()=>{sx=null;setTimeout(()=>moved=false,0)});
+stage.addEventListener('wheel',e=>{ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>30){e.preventDefault();stopAuto();go(active+(e.deltaX>0?1:-1))} },{passive:false});
+stage.addEventListener('mouseenter',stopAuto);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ if($('#player').classList.contains('open')) closePlayer(); else if($('#detail').classList.contains('open')) closeDetail(); return; }
+  if($('#detail').classList.contains('open')||$('#player').classList.contains('open')) return;
+  if(e.key==='ArrowRight'){stopAuto();go(active+1)} if(e.key==='ArrowLeft'){stopAuto();go(active-1)}
+});
+addEventListener('resize',()=>place(true));
+
+/* ---------- detail ---------- */
+const detail=$('#detail'), scrim=$('#scrim');
+function fillDetail(p){
+  current=p;
+  $('#dh').querySelectorAll('img,.bg').forEach(n=>n.remove());
+  $('#dh').insertAdjacentHTML('afterbegin',`<div class="bg" style="background:${grad(p)}"></div>${imgTag(p)}`);
+  detail.classList.toggle('sm',isPort(p.cat));
+  $('#dtags').innerHTML=`<span>${esc(p.cat)}</span><span>${p.year}</span>`;
+  $('#dtitle').textContent=p.title;
+  $('#dclient').textContent=p.client;
+  $('#dyear').textContent=p.year;
+  $('#drole').textContent=p.role;
+  $('#ddesc').textContent=p.desc;
+  const others=PROJECTS.filter(x=>x.cat===p.cat);
+  $('#dcount').textContent=`${others.length} ${p.cat.toLowerCase()}`;
+  $('#strip').classList.toggle('port',isPort(p.cat));
+  $('#strip').innerHTML=others.map(o=>`<button class="thumb ${o===p?'cur':''}" data-id="${o.id}"><div class="im" style="background:${grad(o)}">${imgTag(o,'hqdefault')}</div><b>${esc(o.title)}</b><span>${esc(o.cat)} • ${o.year}</span></button>`).join('');
+}
+function openDetail(p,card){
+  fillDetail(p);
+  scrim.classList.add('open'); detail.classList.add('open'); document.body.classList.add('lock');
+  if(!reduce && card){
+    const r=card.getBoundingClientRect(), o=detail.getBoundingClientRect();
+    const t=r.top-o.top, l=r.left-o.left, rt=o.right-r.right, b=o.bottom-r.bottom;
+    detail.animate([{clipPath:`inset(${t}px ${rt}px ${b}px ${l}px round 18px)`},{clipPath:`inset(0px 0px 0px 0px round ${getComputedStyle(detail).borderRadius})`}],{duration:700,easing:'cubic-bezier(.7,0,.2,1)'});
+    $('#dh .dinfo').animate([{opacity:0,transform:'translateY(24px)'},{opacity:0,transform:'translateY(24px)',offset:.5},{opacity:1,transform:'none'}],{duration:1000,easing:'ease-out'});
+  }
+  $('#dback').focus({preventScroll:true});
+}
+function closeDetail(){
+  const done=()=>{detail.classList.remove('open');scrim.classList.remove('open');document.body.classList.remove('lock');};
+  if(reduce) return done();
+  detail.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:280,easing:'ease-in'}).onfinish=done;
+}
+$('#dback').onclick=closeDetail;
+$('#dhire').addEventListener('click',()=>{closeDetail();});
+$('#strip').addEventListener('click',e=>{
+  const t=e.target.closest('.thumb'); if(!t) return;
+  const p=PROJECTS.find(x=>x.id===t.dataset.id); fillDetail(p);
+  $('#dh').animate([{opacity:.3},{opacity:1}],{duration:500});
+  const i=list.indexOf(p); if(i>=0){active=i;place();}
+});
+$('#dplay').onclick=()=>openPlayer(current);
+
+/* ---------- player (kontrol kustom via postMessage YouTube) ---------- */
+const player=$('#player'), frame=$('#frame');
+let curP=null, ifr=null, dur=0, cur=0, playing=false, gotInfo=false, infoTimer=null;
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const ICON_PLAY='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const send=(func,args='')=>{ try{ifr&&ifr.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){} };
+function setPlaying(v){ playing=v; $('#pp').innerHTML=v?ICON_PAUSE:ICON_PLAY; }
+function drawProgress(){
+  const pct=dur?cur/dur*100:0;
+  $('#fill').style.width=pct+'%'; $('#knob').style.left=pct+'%';
+  $('#tcur').textContent=fmt(cur); $('#tdur').textContent=fmt(dur);
+  $('#bar').setAttribute('aria-valuenow',Math.round(pct));
+}
+function mountIframe(p,native){
+  frame.innerHTML='';
+  ifr=document.createElement('iframe');
+  const q=new URLSearchParams({enablejsapi:1,autoplay:1,controls:native?1:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:native?0:1});
+  if(location.protocol.startsWith('http')) q.set('origin',location.origin);
+  ifr.src=`https://www.youtube-nocookie.com/embed/${p.id}?${q}`;
+  ifr.title=p.title; ifr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; ifr.allowFullscreen=true;
+  ifr.addEventListener('load',()=>{ ifr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*'); });
+  frame.appendChild(ifr);
+  $('#ctrl').style.display=native?'none':'flex';
+}
+function showError(){
+  if(!curP||!player.classList.contains('open')) return;
+  clearTimeout(infoTimer);
+  const w=$('#pwarn'); w.style.display='grid';
+  w.innerHTML=`<div class="ebox"><div class="eic">!</div><h3>Video tidak dapat diputar</h3><p>Terjadi kesalahan saat memutar video ini di halaman ini. Silakan tonton langsung di situs YouTube dengan tombol di bawah.</p><a class="ebtn" href="https://www.youtube.com/watch?v=${curP.id}" target="_blank" rel="noopener">▶ Tonton di YouTube</a></div>`;
+  $('#ctrl').style.display='none';
+}
+function openPlayer(p){
+  curP=p; player.classList.toggle('pv',isPort(p.cat)); dur=cur=0; gotInfo=false; setPlaying(true); drawProgress();
+  $('#ptitle').textContent=p.title;
+  $('#yt').href=`https://www.youtube.com/watch?v=${p.id}`;
+  $('#pwarn').style.display='none';
+  if(p.isDrive){
+    frame.innerHTML=''; ifr=document.createElement('iframe');
+    ifr.src=`https://drive.google.com/file/d/${p.id}/preview`; ifr.title=p.title;
+    ifr.allow='autoplay; encrypted-media; fullscreen'; ifr.allowFullscreen=true; frame.appendChild(ifr);
+    $('#ctrl').style.display='none';
+    player.classList.add('open');
+    if(!reduce) player.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});
+    $('#pback').focus({preventScroll:true});
+    return;
+  }
+  mountIframe(p,false);
+  player.classList.add('open');
+  if(!reduce) player.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});
+  /* bila tidak ada data dari YouTube (mis. dibuka via file://), pakai kontrol bawaan */
+  clearTimeout(infoTimer);
+  infoTimer=setTimeout(()=>{ if(!gotInfo && player.classList.contains('open')){ if(location.protocol==='file:') showError(); else mountIframe(p,true); } },4500);
+  $('#pback').focus({preventScroll:true});
+}
+function closePlayer(){
+  clearTimeout(infoTimer);
+  const done=()=>{player.classList.remove('open');frame.innerHTML='';ifr=null;};
+  if(reduce) return done();
+  player.animate([{opacity:1},{opacity:0}],{duration:260}).onfinish=done;
+}
+$('#pback').onclick=closePlayer;
+$('#pp').onclick=()=>{ send(playing?'pauseVideo':'playVideo'); setPlaying(!playing); };
+addEventListener('message',e=>{
+  if(!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+  let d; try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}
+  if(!d||!d.event) return;
+  if(d.event==='onError'){ showError(); return; }
+  if(d.event==='infoDelivery'&&d.info){
+    gotInfo=true;
+    if(typeof d.info.duration==='number') dur=d.info.duration;
+    if(typeof d.info.currentTime==='number') cur=d.info.currentTime;
+    if(typeof d.info.playerState==='number') setPlaying(d.info.playerState===1||d.info.playerState===3);
+    drawProgress();
+  }
+});
+/* seek */
+const bar=$('#bar');
+let drag=false;
+const rotated=()=>matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+const seekTo=(x,y)=>{const r=bar.getBoundingClientRect();const raw=(rotated()&&!player.classList.contains('pv'))?(y-r.top)/r.height:(x-r.left)/r.width;const f=Math.min(1,Math.max(0,raw));cur=f*dur;drawProgress();send('seekTo',[cur,true]);};
+bar.addEventListener('pointerdown',e=>{drag=true;bar.setPointerCapture(e.pointerId);seekTo(e.clientX,e.clientY)});
+bar.addEventListener('pointermove',e=>{if(drag)seekTo(e.clientX,e.clientY)});
+bar.addEventListener('pointerup',()=>drag=false);
+bar.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'){cur=Math.min(dur,cur+5);send('seekTo',[cur,true]);drawProgress()} if(e.key==='ArrowLeft'){cur=Math.max(0,cur-5);send('seekTo',[cur,true]);drawProgress()} });
+
+/* ---------- nav aktif & kontak ---------- */
+const links=[...document.querySelectorAll('.nav a[data-sec]')];
+const secs=['beranda','tentang','pengalaman','kontak'].map(id=>document.getElementById(id));
+const io=new IntersectionObserver(es=>{
+  es.forEach(en=>{ if(en.isIntersecting){ const id=en.target.id; links.forEach(l=>l.classList.toggle('on',l.dataset.sec===id)); } });
+},{rootMargin:'-35% 0px -55% 0px'});
+secs.forEach(s=>s&&io.observe(s));
+$('#copy').onclick=async()=>{
+  const t=$('#email').textContent, b=$('#copy');
+  try{ await navigator.clipboard.writeText(t); b.textContent='Tersalin'; }
+  catch(_){ const r=document.createRange(); r.selectNodeContents($('#email')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Pilih & salin'; }
+  setTimeout(()=>b.textContent='Salin',1800);
+};
+$('#yr').textContent=new Date().getFullYear();
+
+build(); startAuto();
+</script>
+</body>
+</html>
